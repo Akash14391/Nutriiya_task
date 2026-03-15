@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:task_nutriiya/constant/api_constant.dart';
 
 class ApiClient {
-
   final Dio _dio = Dio(
     BaseOptions(
       baseUrl: ApiConstants.baseUrl,
@@ -16,10 +15,7 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
-      final response = await _dio.get(
-        path,
-        queryParameters: queryParameters,
-      );
+      final response = await _dio.get(path, queryParameters: queryParameters);
 
       return response;
     } on DioException catch (e) {

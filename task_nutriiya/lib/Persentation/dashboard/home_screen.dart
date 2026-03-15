@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:task_nutriiya/common_widgets/common_app_bar.dart';
+import 'package:task_nutriiya/common_widgets/common_drawer_widget.dart';
+import 'package:task_nutriiya/common_widgets/movie_card.dart';
+import 'package:task_nutriiya/constant/app_colors.dart' as AppColors;
 import 'package:task_nutriiya/core/providers/movie_provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -12,14 +16,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey<ScaffoldState> _scaffoldKey =
+      GlobalKey<ScaffoldState>(); // new key
 
   @override
   void initState() {
     super.initState();
-
     final provider = context.read<MovieProvider>();
     provider.getMovies("batman");
-
     _scrollController.addListener(_scrollListener);
   }
 
@@ -41,7 +45,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Movie List"), centerTitle: true),
+      key: _scaffoldKey,
+      appBar: CommonAppBar(scaffoldKey: _scaffoldKey),
+      endDrawer: const CommonDrawer(),
       body: Consumer<MovieProvider>(
         builder: (context, movieProvider, child) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -50,42 +56,33 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           });
 
-          return Skeletonizer(
-            enabled: movieProvider.isLoading,
-            child: ListView.builder(
-              controller: _scrollController,
-              itemCount:
-                  movieProvider.movies.length +
-                  (movieProvider.isLoading ? 15 : 0),
-              itemBuilder: (context, index) {
-                if (index < movieProvider.movies.length) {
-                  final movie = movieProvider.movies[index];
-                  return ListTile(
-                    leading: Image.network(
-                      movie.poster,
-                      width: 50,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 50,
-                          height: 50,
-                          color: Colors.grey[300],
-                          child: const Icon(Icons.movie, color: Colors.white),
-                        );
-                      },
-                    ),
-                    title: Text(movie.title),
-                    subtitle: Text(movie.year),
-                  );
-                } else {
-                  return const ListTile(
-                    leading: CircleAvatar(radius: 25),
-                    title: Text("Loading movie title"),
-                    subtitle: Text("Loading year"),
-                  );
-                }
-              },
-            ),
+          return ListView.builder(
+            controller: _scrollController,
+            itemCount:
+                movieProvider.movies.length +
+                (movieProvider.isLoading ? 15 : 0),
+            itemBuilder: (context, index) {
+              if (index < movieProvider.movies.length) {
+                final movie = movieProvider.movies[index];
+                return GestureDetector(
+                  onTap: () {
+                    context.push('/movie/${movie.imdbID}');
+                  },
+                  child: MovieCard(
+                    title: movie.title,
+                    year: movie.year,
+                    posterUrl: movie.poster,
+                  ),
+                );
+              } else {
+                return const MovieCard(
+                  title: "",
+                  year: "",
+                  posterUrl: "",
+                  isLoading: true,
+                );
+              }
+            },
           );
         },
       ),

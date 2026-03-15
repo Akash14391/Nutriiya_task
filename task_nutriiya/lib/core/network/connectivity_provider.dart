@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
 
 class ConnectivityProvider with ChangeNotifier {
   List<ConnectivityResult> _connectionStatus = [];
@@ -33,4 +34,22 @@ class ConnectivityProvider with ChangeNotifier {
   bool get isOnline {
     return !_connectionStatus.contains(ConnectivityResult.none);
   }
+}
+
+void showNoInternetDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text("No Internet"),
+      content: const Text(
+        "You are offline and no cached data is available. Please check your internet connection.",
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text("OK"),
+        ),
+      ],
+    ),
+  );
 }
